@@ -175,66 +175,124 @@ const CAREER_DETAILS={
 101:{title:"Digital Marketer",what:"Digital Marketer does SEO, Google Ads, social media marketing, email marketing to grow businesses online.",eligibility:"10+2 any stream, Graduation any stream preferred",exams:"No entrance, Google Certifications, HubSpot",duration:"Course 3-6 months + Internship 3 months",subjects:"SEO, Google Ads, Facebook Ads, Content Marketing, Analytics, Email Marketing",salary:"Fresher: ₹3-6 LPA, After 5 years: ₹8-20 LPA + Freelance",roadmap:"12th -> Digital Marketing Course -> Google Certs -> Internship -> Digital Marketer",pros:"High demand all businesses need, Freelance possible, Work from home, Evergreen online growth",cons:"Algorithm changes daily, Client ROI pressure, Late night ad optimization, High competition"}
 };
 
-const MAP={"Tech & Engineering":"Technology & Engineering","Technology & Engineering":"Technology & Engineering","Healthcare & Helping":"Healthcare & Medicine","Healthcare & Medicine":"Healthcare & Medicine","Business & Management":"Commerce & Finance","Commerce & Finance":"Commerce & Finance","Creative & Media":"Design & Arts","Design & Arts":"Design & Arts","Law & Public Safety":"Law & Government","Law & Government":"Law & Government","Education":"Education & Science","Science & Research":"Education & Science","Education & Science":"Education & Science","Hospitality & Transport":"Media, Hospitality & Others","Media, Hospitality & Others":"Media, Hospitality & Others","Agriculture & Nature":"Education & Science","Professional Strengths":"Technology & Engineering","Other":"Technology & Engineering"};
-const starItems=["High salary","Job security","Work-life balance","Helping others","Creativity","Leadership opportunities","Flexibility and freedom","Continuous learning","Travel opportunities","Social impact","Recognition and prestige","Entrepreneurship","Innovation and technology","Working with people","Independence"];
-const orPairs=[{lTag:"People Focus",rTag:"Technology Focus"},{lTag:"Creativity",rTag:"Analytical Thinking"},{lTag:"Leadership",rTag:"Expertise"},{lTag:"Education",rTag:"Entrepreneurship"},{lTag:"Healthcare",rTag:"Innovation"},{lTag:"Research",rTag:"Action"},{lTag:"Public Service",rTag:"Business Growth"},{lTag:"Stability",rTag:"Freedom"},{lTag:"Mathematics",rTag:"Communication"},{lTag:"Physical Creation",rTag:"Digital Creation"},{lTag:"Nature",rTag:"Technology"},{lTag:"Research",rTag:"Management"}];
-const visualItems=["Problem solving","Communication","Creativity","Leadership","Mathematics","Technology skills","Research skills","Organization","Empathy","Decision making","Attention to detail","Teamwork","Critical thinking","Adaptability","Time management"];
+const GROUPS = ["Building & Making","Thinking & Solving","Creating & Designing","Helping People","Leading & Business","Organizing & Planning"];
+
+const GROUP_DESC = {
+"Building & Making":"You like to fix, build and work with tools.",
+"Thinking & Solving":"You like to find answers with maths and science.",
+"Creating & Designing":"You like to make new ideas, art and designs.",
+"Helping People":"You like to help, teach and care for people.",
+"Leading & Business":"You like to lead, sell and build big things.",
+"Organizing & Planning":"You like to plan, organize and manage details."
+};
+
+function getMainGroup(cat){
+  if(cat==="Technology & Engineering") return "Building & Making";
+  if(cat==="Healthcare & Medicine") return "Helping People";
+  if(cat==="Commerce & Finance") return "Leading & Business";
+  if(cat==="Design & Arts") return "Creating & Designing";
+  if(cat==="Law & Government") return "Organizing & Planning";
+  if(cat==="Education & Science") return "Thinking & Solving";
+  if(cat==="Media, Hospitality & Others") return "Creating & Designing";
+  return "Building & Making";
+}
+function getSecondGroup(career){
+  let main = getMainGroup(career.category);
+  let name = career.name.toLowerCase();
+  let cat = career.category;
+
+  if(name.includes("doctor") || name.includes("nurse") || name.includes("teacher") || name.includes("therapist") || name.includes("counsel") || name.includes("social") || name.includes("psycholog") || name.includes("pharma") || name.includes("nursing") || name.includes("physio"))
+    return "Helping People";
+
+  if(name.includes("scientist") || name.includes("data") || name.includes("research") || name.includes("mathemat") || name.includes("analyst") || name.includes("developer") || (name.includes("engineer") && name.includes("software")) || name.includes("ai") || name.includes("statistic"))
+    return "Thinking & Solving";
+
+  if(name.includes("design") || name.includes("artist") || name.includes("fashion") || name.includes("film") || name.includes("architect") || name.includes("animat") || name.includes("photograph") || name.includes("interior") || name.includes("graphic"))
+    return "Creating & Designing";
+
+  if(name.includes("manager") || name.includes("entrepreneur") || name.includes("business") || name.includes("marketing") || name.includes("sales") || name.includes("ceo") || name.includes("founder") || name.includes("finance") || name.includes("bank"))
+    return "Leading & Business";
+
+  if(name.includes("lawyer") || name.includes("judge") || name.includes("police") || name.includes("account") || name.includes("auditor") || name.includes("ias") || name.includes("ips") || name.includes("officer") || name.includes("clerk") || name.includes("admin"))
+    return "Organizing & Planning";
+
+  if(name.includes("engineer") || name.includes("technician") || name.includes("mechanic") || name.includes("electric") || name.includes("civil") || name.includes("mechanical") || name.includes("pilot") || name.includes("driver"))
+    return "Building & Making";
+
+  if(cat==="Technology & Engineering") return "Thinking & Solving";
+  if(cat==="Healthcare & Medicine") return "Helping People";
+  if(cat==="Commerce & Finance") return "Organizing & Planning";
+  if(cat==="Design & Arts") return "Creating & Designing";
+  if(cat==="Law & Government") return "Leading & Business";
+  if(cat==="Education & Science") return "Thinking & Solving";
+  if(cat==="Media, Hospitality & Others") return "Helping People";
+  return main;
+}
 
 function getResult(){try{return JSON.parse(localStorage.getItem('StelloraResult')||'null')}catch(e){return null}}
 const r=getResult();
 
+function hideUnwantedBoxes(){
+  // 1. IDs batti hide cheyyi
+  ["wsText","leanText","matchCat","countsBox","valuesBox","tagsBox","strengthsBox","streamExplain","recExplain","wsDesc","leanDesc"].forEach(id=>{
+    let el = document.getElementById(id);
+    if(el){
+      let card = el.closest('div.bg-white, div.bg-white\\/10, div.rounded-2xl, div.rounded-xl, div.border');
+      if(card) card.style.display = 'none';
+      el.style.display = 'none';
+    }
+  });
+  document.querySelectorAll('div').forEach(div=>{
+    let t = div.innerText || "";
+    if(t.includes("STEP 2: WORK STYLE") || t.includes("STEP 3: PERSONALITY") || t.includes("MATCHED CAREER FAMILY") || t.includes("STEP 4: Top Values") || t.includes("STEP 3 + STEP 5")){
+      // chinna card matrame hide cheyyali, pedda parent kadhu
+      if(div.className && (div.className.includes("bg-white") || div.className.includes("rounded")) && t.length < 500){
+        div.style.display = 'none';
+      }
+    }
+  });
+}
+hideUnwantedBoxes();
+
 if(!r){
  document.getElementById('topCat').innerText="No result found — Retake assessment";
 } else {
- let top = r.topInterest || r.top || r.interest || r.category || r.topCategory || "Tech & Engineering";
- if(typeof top!=='string' && r.counts){ top = Object.entries(r.counts).sort((a,b)=>b[1]-a[1])[0]?.[0] || "Tech & Engineering"; }
+ let sortedScores = [];
+ if(r.scores) sortedScores = Object.entries(r.scores).sort((a,b)=>b[1]-a[1]);
+ else if(r.counts) sortedScores = Object.entries(r.counts).sort((a,b)=>b[1]-a[1]);
 
- const descMap={
-  "Tech & Engineering":"You love building, coding, machines and solving technical problems. Best for MPC.",
-  "Technology & Engineering":"You love building, coding, machines and solving technical problems. Best for MPC.",
-  "Healthcare & Helping":"You love helping people, caring, healing and social service. Best for BiPC.",
-  "Healthcare & Medicine":"You love helping people, caring, healing. Best for BiPC stream with NEET.",
-  "Business & Management":"You love business, finance, managing and entrepreneurship. Best for MEC/CEC.",
-  "Commerce & Finance":"You love business, finance, managing and entrepreneurship. Best for MEC/CEC.",
-  "Creative & Media":"You love design, art, videos, fashion and creative expression. All streams.",
-  "Design & Arts":"You love design, art, videos, fashion and creative expression. NID/NIFT.",
-  "Law & Public Safety":"You love justice, law, protection and public service. Best for CEC.",
-  "Law & Government":"You love justice, law, protection and public service. Best for CEC + CLAT/UPSC.",
-  "Education":"You love teaching, mentoring and sharing knowledge. Become professor.",
-  "Science & Research":"You love lab research, experiments and discovery. Best for BiPC/MPC + PhD.",
-  "Education & Science":"You love teaching, research and discovery. Best for BiPC/MPC.",
-  "Hospitality & Transport":"You love travel, hospitality, flying and managing people.",
-  "Media, Hospitality & Others":"You love travel, hospitality, media and people management. Creative + Service.",
-  "Agriculture & Nature":"You love nature, plants, agriculture. Best for BiPC."
- };
- document.getElementById('topCat').innerText=top;
- document.getElementById('topDesc').innerText=descMap[top]||"Your dominant interest based on 5 steps.";
- let mapped=MAP[top]||"Technology & Engineering";
- document.getElementById('matchCat').innerText=mapped;
- document.getElementById('streamBadge').innerText=mapped+" Match";
+ let top = r.top || r.topInterest || sortedScores[0]?.[0] || "Building & Making";
+ let secondTop = r.second || r.secondInterest || sortedScores[1]?.[0] || "Thinking & Solving";
+
+ document.getElementById('topCat').innerText = top + " + " + secondTop;
+ document.getElementById('topDesc').innerText = GROUP_DESC[top] + " + " + GROUP_DESC[secondTop];
+ document.getElementById('streamBadge').innerText = top + " • " + secondTop;
  document.getElementById('streamBadge').classList.remove('hidden');
- document.getElementById('streamExplain').innerText="→ Mapped to: "+mapped+" (from your 101 careers file)";
- document.getElementById('viewAllBtn').href="careers.html?cat="+encodeURIComponent(mapped);
- document.getElementById('recExplain').innerText="Showing 6 best careers for "+mapped+" + "+top;
+ document.getElementById('viewAllBtn').href = "careers.html";
 
- if(r.counts){ let sorted=Object.entries(r.counts).sort((a,b)=>b[1]-a[1]); let max=sorted[0]?.[1]||1; document.getElementById('countsBox').innerHTML=sorted.map(([k,v])=>`<div class="flex justify-between items-center text-[12px] mt-2"><span>${k}</span><div class="flex items-center gap-2"><div class="w-24 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-[#0F172A]" style="width:${v/max*100}%"></div></div><b>${v}</b></div></div>`).join(''); }
- if(r.workStyle){ let avg=Object.values(r.workStyle).reduce((a,b)=>a+b,0)/Object.values(r.workStyle).length; let label=avg>3.5?"High Drive & Leadership":avg>2.5?"Balanced & Collaborative":"Calm & Structured"; document.getElementById('wsText').innerText=label; document.getElementById('wsDesc').innerText="Average "+avg.toFixed(1)+"/5 from Step2"; }
- if(r.orChoices){ let left=Object.values(r.orChoices).filter(v=>v==='left').length; let right=Object.values(r.orChoices).filter(v=>v==='right').length; document.getElementById('leanText').innerText=left>right?"People & Purpose Driven":"Systems & Innovation Driven"; document.getElementById('leanDesc').innerText=left+" left vs "+right+" right (Step3)"; document.getElementById('tagsBox').innerHTML=Object.entries(r.orChoices).map(([i,c])=>{let p=orPairs[i]; if(!p) return ''; return `<span class="text-[10px] px-2 py-1 rounded-full bg-violet-50 border text-violet-700">${c==='left'?p.lTag:p.rTag}</span>`}).join(''); document.getElementById('strengthsBox').innerHTML=visualItems.slice(0,6).map(v=>`<span class="text-[10px] px-2 py-1 rounded-full bg-slate-100 border">${v}</span>`).join(''); }
- if(r.stars){ let sortedStars=Object.entries(r.stars).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>0).slice(0,5); document.getElementById('valuesBox').innerHTML=sortedStars.map(([idx,score])=>`<span class="text-[10px] px-2 py-1 rounded-full bg-amber-50 border text-amber-800">★ ${starItems[idx]} (${score}/5)</span>`).join('')||"<span class='text-[11px] text-slate-400'>No stars rated</span>"; }
+ let exact = CAREERS.filter(c => getMainGroup(c.category) === top && getSecondGroup(c) === secondTop);
+ let fill = CAREERS.filter(c => getMainGroup(c.category) === top && !exact.includes(c));
+ let filtered = [...exact, ...fill].slice(0,6);
+ if(filtered.length < 6){
+   let secondMatch = CAREERS.filter(c => !filtered.includes(c) && getSecondGroup(c) === secondTop);
+   filtered = [...filtered, ...secondMatch].slice(0,6);
+ }
+ if(filtered.length < 6){
+   let rest = CAREERS.filter(c => !filtered.includes(c));
+   filtered = [...filtered, ...rest].slice(0,6);
+ }
 
- let filtered=CAREERS.filter(c=>c.category===mapped);
- if(filtered.length<6) filtered=[...filtered,...CAREERS.filter(c=>c.category!==mapped)].slice(0,6); else filtered=filtered.slice(0,6);
-
- document.getElementById('recGrid').innerHTML=filtered.map(c=>{
-   let d=CAREER_DETAILS[c.id];
+ document.getElementById('recGrid').innerHTML = filtered.map(c=>{
+   let d = CAREER_DETAILS[c.id];
    return `<div class="bg-white/10 border border-white/20 rounded-xl p-3 cursor-pointer hover:bg-white/20 transition" onclick="showDetails(${c.id})">
-     <div class="text-[10px] text-slate-300">${c.category} • #${c.id}</div>
+     <div class="text-[10px] text-slate-300">${getMainGroup(c.category)} + ${getSecondGroup(c)} • #${c.id}</div>
      <div class="font-bold text-[14px] mt-1">${c.name}</div>
      <div class="text-[11px] text-slate-300 mt-1 line-clamp-2">${d?d.what:''}</div>
      <div class="text-[11px] text-violet-200 mt-2 font-semibold">${d?d.salary:''}</div>
      <div class="text-[10px] text-slate-400 mt-1">Click for full details</div>
    </div>`;
  }).join('');
+ hideUnwantedBoxes();
 }
 
 function showDetails(id){
