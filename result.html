@@ -177,15 +177,6 @@ const CAREER_DETAILS={
 
 const GROUPS = ["Building & Making","Thinking & Solving","Creating & Designing","Helping People","Leading & Business","Organizing & Planning"];
 
-const GROUP_DESC = {
-"Building & Making":"You like to fix, build and work with tools.",
-"Thinking & Solving":"You like to find answers with maths and science.",
-"Creating & Designing":"You like to make new ideas, art and designs.",
-"Helping People":"You like to help, teach and care for people.",
-"Leading & Business":"You like to lead, sell and build big things.",
-"Organizing & Planning":"You like to plan, organize and manage details."
-};
-
 function getMainGroup(cat){
   if(cat==="Technology & Engineering") return "Building & Making";
   if(cat==="Healthcare & Medicine") return "Helping People";
@@ -196,6 +187,7 @@ function getMainGroup(cat){
   if(cat==="Media, Hospitality & Others") return "Creating & Designing";
   return "Building & Making";
 }
+
 function getSecondGroup(career){
   let main = getMainGroup(career.category);
   let name = career.name.toLowerCase();
@@ -203,19 +195,14 @@ function getSecondGroup(career){
 
   if(name.includes("doctor") || name.includes("nurse") || name.includes("teacher") || name.includes("therapist") || name.includes("counsel") || name.includes("social") || name.includes("psycholog") || name.includes("pharma") || name.includes("nursing") || name.includes("physio"))
     return "Helping People";
-
   if(name.includes("scientist") || name.includes("data") || name.includes("research") || name.includes("mathemat") || name.includes("analyst") || name.includes("developer") || (name.includes("engineer") && name.includes("software")) || name.includes("ai") || name.includes("statistic"))
     return "Thinking & Solving";
-
   if(name.includes("design") || name.includes("artist") || name.includes("fashion") || name.includes("film") || name.includes("architect") || name.includes("animat") || name.includes("photograph") || name.includes("interior") || name.includes("graphic"))
     return "Creating & Designing";
-
   if(name.includes("manager") || name.includes("entrepreneur") || name.includes("business") || name.includes("marketing") || name.includes("sales") || name.includes("ceo") || name.includes("founder") || name.includes("finance") || name.includes("bank"))
     return "Leading & Business";
-
   if(name.includes("lawyer") || name.includes("judge") || name.includes("police") || name.includes("account") || name.includes("auditor") || name.includes("ias") || name.includes("ips") || name.includes("officer") || name.includes("clerk") || name.includes("admin"))
     return "Organizing & Planning";
-
   if(name.includes("engineer") || name.includes("technician") || name.includes("mechanic") || name.includes("electric") || name.includes("civil") || name.includes("mechanical") || name.includes("pilot") || name.includes("driver"))
     return "Building & Making";
 
@@ -232,67 +219,60 @@ function getSecondGroup(career){
 function getResult(){try{return JSON.parse(localStorage.getItem('StelloraResult')||'null')}catch(e){return null}}
 const r=getResult();
 
-function hideUnwantedBoxes(){
-  // 1. IDs batti hide cheyyi
-  ["wsText","leanText","matchCat","countsBox","valuesBox","tagsBox","strengthsBox","streamExplain","recExplain","wsDesc","leanDesc"].forEach(id=>{
+function hideUnwantedPart(){
+
+  ["topCat","topDesc","streamBadge","wsText","leanText","matchCat","countsBox","valuesBox","tagsBox","strengthsBox","streamExplain","recExplain","wsDesc","leanDesc"].forEach(id=>{
     let el = document.getElementById(id);
     if(el){
-      let card = el.closest('div.bg-white, div.bg-white\\/10, div.rounded-2xl, div.rounded-xl, div.border');
+      let card = el.closest('div');
       if(card) card.style.display = 'none';
       el.style.display = 'none';
     }
   });
-  document.querySelectorAll('div').forEach(div=>{
-    let t = div.innerText || "";
-    if(t.includes("STEP 2: WORK STYLE") || t.includes("STEP 3: PERSONALITY") || t.includes("MATCHED CAREER FAMILY") || t.includes("STEP 4: Top Values") || t.includes("STEP 3 + STEP 5")){
-      // chinna card matrame hide cheyyali, pedda parent kadhu
-      if(div.className && (div.className.includes("bg-white") || div.className.includes("rounded")) && t.length < 500){
-        div.style.display = 'none';
-      }
+  document.querySelectorAll('div, section, h2, h3').forEach(div=>{
+    let t = (div.innerText || "").trim();
+    if(t.startsWith("Top Interest") || t.startsWith("Second Interest") || t.startsWith("Your Score") || t.startsWith("Interest Breakdown") || t.startsWith("Your Answers") || t.startsWith("Your Top Groups")){
+      let card = div.closest('div.bg-white, div.rounded-2xl, div.rounded-xl, div.border, section');
+      if(card) card.style.display = 'none';
+      else div.style.display = 'none';
     }
   });
 }
-hideUnwantedBoxes();
+hideUnwantedPart();
 
 if(!r){
- document.getElementById('topCat').innerText="No result found — Retake assessment";
+  document.getElementById('recGrid').innerHTML = "<p class='text-white'>No result found — Retake assessment</p>";
 } else {
- let sortedScores = [];
- if(r.scores) sortedScores = Object.entries(r.scores).sort((a,b)=>b[1]-a[1]);
- else if(r.counts) sortedScores = Object.entries(r.counts).sort((a,b)=>b[1]-a[1]);
+  let sortedScores = [];
+  if(r.scores) sortedScores = Object.entries(r.scores).sort((a,b)=>b[1]-a[1]);
+  else if(r.counts) sortedScores = Object.entries(r.counts).sort((a,b)=>b[1]-a[1]);
 
- let top = r.top || r.topInterest || sortedScores[0]?.[0] || "Building & Making";
- let secondTop = r.second || r.secondInterest || sortedScores[1]?.[0] || "Thinking & Solving";
+  let top = r.top || r.topInterest || sortedScores[0]?.[0] || "Building & Making";
+  let secondTop = r.second || r.secondInterest || sortedScores[1]?.[0] || "Thinking & Solving";
 
- document.getElementById('topCat').innerText = top + " + " + secondTop;
- document.getElementById('topDesc').innerText = GROUP_DESC[top] + " + " + GROUP_DESC[secondTop];
- document.getElementById('streamBadge').innerText = top + " • " + secondTop;
- document.getElementById('streamBadge').classList.remove('hidden');
- document.getElementById('viewAllBtn').href = "careers.html";
+  let exact = CAREERS.filter(c => getMainGroup(c.category) === top && getSecondGroup(c) === secondTop);
+  let fill = CAREERS.filter(c => getMainGroup(c.category) === top && !exact.includes(c));
+  let filtered = [...exact, ...fill].slice(0,6);
+  if(filtered.length < 6){
+    let secondMatch = CAREERS.filter(c => !filtered.includes(c) && getSecondGroup(c) === secondTop);
+    filtered = [...filtered, ...secondMatch].slice(0,6);
+  }
+  if(filtered.length < 6){
+    let rest = CAREERS.filter(c => !filtered.includes(c));
+    filtered = [...filtered, ...rest].slice(0,6);
+  }
 
- let exact = CAREERS.filter(c => getMainGroup(c.category) === top && getSecondGroup(c) === secondTop);
- let fill = CAREERS.filter(c => getMainGroup(c.category) === top && !exact.includes(c));
- let filtered = [...exact, ...fill].slice(0,6);
- if(filtered.length < 6){
-   let secondMatch = CAREERS.filter(c => !filtered.includes(c) && getSecondGroup(c) === secondTop);
-   filtered = [...filtered, ...secondMatch].slice(0,6);
- }
- if(filtered.length < 6){
-   let rest = CAREERS.filter(c => !filtered.includes(c));
-   filtered = [...filtered, ...rest].slice(0,6);
- }
-
- document.getElementById('recGrid').innerHTML = filtered.map(c=>{
-   let d = CAREER_DETAILS[c.id];
-   return `<div class="bg-white/10 border border-white/20 rounded-xl p-3 cursor-pointer hover:bg-white/20 transition" onclick="showDetails(${c.id})">
-     <div class="text-[10px] text-slate-300">${getMainGroup(c.category)} + ${getSecondGroup(c)} • #${c.id}</div>
-     <div class="font-bold text-[14px] mt-1">${c.name}</div>
-     <div class="text-[11px] text-slate-300 mt-1 line-clamp-2">${d?d.what:''}</div>
-     <div class="text-[11px] text-violet-200 mt-2 font-semibold">${d?d.salary:''}</div>
-     <div class="text-[10px] text-slate-400 mt-1">Click for full details</div>
-   </div>`;
- }).join('');
- hideUnwantedBoxes();
+  document.getElementById('recGrid').innerHTML = filtered.map(c=>{
+    let d = CAREER_DETAILS[c.id];
+    return `<div class="bg-white/10 border border-white/20 rounded-xl p-3 cursor-pointer hover:bg-white/20 transition" onclick="showDetails(${c.id})">
+      <div class="text-[10px] text-slate-300">${getMainGroup(c.category)} + ${getSecondGroup(c)} • #${c.id}</div>
+      <div class="font-bold text-[14px] mt-1">${c.name}</div>
+      <div class="text-[11px] text-slate-300 mt-1 line-clamp-2">${d?d.what:''}</div>
+      <div class="text-[11px] text-violet-200 mt-2 font-semibold">${d?d.salary:''}</div>
+      <div class="text-[10px] text-slate-400 mt-1">Click for full details</div>
+    </div>`;
+  }).join('');
+  hideUnwantedPart();
 }
 
 function showDetails(id){
