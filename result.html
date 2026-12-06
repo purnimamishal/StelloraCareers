@@ -220,21 +220,51 @@ function getResult(){try{return JSON.parse(localStorage.getItem('StelloraResult'
 const r=getResult();
 
 function hideUnwantedPart(){
+  let grid = document.getElementById('recGrid');
 
   ["topCat","topDesc","streamBadge","wsText","leanText","matchCat","countsBox","valuesBox","tagsBox","strengthsBox","streamExplain","recExplain","wsDesc","leanDesc"].forEach(id=>{
     let el = document.getElementById(id);
-    if(el){
-      let card = el.closest('div');
-      if(card) card.style.display = 'none';
-      el.style.display = 'none';
+    if(el) el.style.display = 'none';
+  });
+
+  document.querySelectorAll('h2, h3, p, div').forEach(div=>{
+    let t = (div.innerText || "").trim();
+    let isUnwanted = t === "Top Interest" || t === "Second Interest" || t === "Your Score" || t.startsWith("Interest Breakdown") || t.startsWith("Your Answers") || t.startsWith("Your Top Groups");
+  
+    if(isUnwanted && grid && div.contains(grid)) return;
+    if(isUnwanted && div !== grid){
+  
+      let parent = div.parentElement;
+      if(parent && grid && parent.contains(grid)) {
+        div.style.display = 'none';
+      } else if(t.length < 300) {
+      
+        div.style.display = 'none';
+      
+        if(parent && parent.children.length <= 3 && !parent.contains(grid) && parent.tagName === 'DIV'){
+           
+           if(!(parent.innerText||"").includes("Top Careers") && !(parent.innerText||"").includes("Your Top")){
+              
+           }
+        }
+      }
     }
   });
-  document.querySelectorAll('div, section, h2, h3').forEach(div=>{
-    let t = (div.innerText || "").trim();
-    if(t.startsWith("Top Interest") || t.startsWith("Second Interest") || t.startsWith("Your Score") || t.startsWith("Interest Breakdown") || t.startsWith("Your Answers") || t.startsWith("Your Top Groups")){
-      let card = div.closest('div.bg-white, div.rounded-2xl, div.rounded-xl, div.border, section');
-      if(card) card.style.display = 'none';
-      else div.style.display = 'none';
+
+  if(grid){
+    grid.style.display = 'grid';
+    grid.style.visibility = 'visible';
+    let p = grid.parentElement;
+    while(p){
+      if(p.style.display === 'none') p.style.display = '';
+      if(p.tagName === 'BODY') break;
+      p = p.parentElement;
+    }
+  }
+  document.querySelectorAll('h2, h3').forEach(h=>{
+    if((h.innerText||"").includes("Top Careers") || (h.innerText||"").includes("Your Top")){
+      h.style.display = '';
+      if(h.parentElement) h.parentElement.style.display = '';
     }
   });
 }
@@ -295,6 +325,9 @@ function showDetails(id){
   </div>`;
  document.getElementById('popup').style.display='block';
 }
+function closePopup(){document.getElementById('popup').style.display='none';}
+
+
 function closePopup(){document.getElementById('popup').style.display='none';}
 </script>
 </body>
